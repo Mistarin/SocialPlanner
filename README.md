@@ -6,26 +6,42 @@
 [![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg?style=flat)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat)](LICENSE)
 
-Local content planning board and creator pipeline designed for **Martin Vision** ([martinvision.cz](https://martinvision.cz)). Built for crafting authentic Threads posts using a 6-pillar storytelling framework and local SQLite storage.
+SocialPlanner is a local, markdown-driven content planning operating system. It combines an Apple-style desktop UI with a 6-pillar storytelling engine, an interconnection graph, dynamic brand profile configuration in transparent `.md` files, and a 1-click context compiler for LLMs (Claude, ChatGPT, Gemini) with built-in anti-slop rules.
 
 ---
 
-## What it does
+## Highlights
 
-SocialPlanner organizes social posts into a focused kanban workflow while enforcing clear storytelling rules:
+- **Left Sidebar Navigation**: Fast tab switching between Planning Board, Brand Brain, Content Formulas, Hook Vault, Interconnections Matrix, and AI Prompt Studio.
+- **Dynamic Markdown Architecture**: Brand identity, voice rules, formulas, and hooks live in plain `.md` files in `data/`. Edit them inside the app and see immediate updates in the AI context generator.
+- **Interconnection System**: Link posts to specific formulas, hooks, and related content nodes.
+- **6-Pillar Creator Flow**: Enforces genuine storytelling (`PŘÍBĚH → EMOCE/KONFLIKT → MYŠLENKA → DŮKAZ → BRAND → PŘECHOD NA WEB`) with live 80/20 value-to-brand ratio tracking.
+- **Anti-AI-Slop Rules**: Eliminates binary contrasts (*„Není to X, je to Y“*), fake-profound kickers, and broetry formatting. Enforces correct typography (`„...“`, ` – `, non-breaking spaces).
+- **Apple Minimalist Aesthetic**: Layered surfaces, subtle borders, refined drop shadows (`QGraphicsDropShadowEffect`), and clean typographic hierarchy.
+- **Light & Dark Mode**: Native theme toggle with persistent configuration.
+- **100% Local & Zero Telemetry**: Runs on Python 3 and SQLite with transparent file storage.
 
-- **6-Pillar Content Builder**: Guides you from hook to story, conflict, visual proof, brand connection, and website bridge.
-- **80/20 Balance Inspector**: Live ratio tracking to keep 80% of the post focused on story value and 20% on brand/web transition.
-- **Kanban Board**: Drag and drop cards across *Backlog*, *Draft*, *Ready*, and *Published* columns.
-- **Prompt Generator**: Produces ready-to-run prompts for LLMs (Claude, ChatGPT, Gemini) using brand voice guidelines, 6 story formulas, and strict anti-slop rules.
-- **Typography Engine**: Enforces Czech typography standards (`„...“`, ` – `, non-breaking spaces) and strips out broetry/AI cliches.
-- **100% Local**: Runs natively on your machine with SQLite storage. No accounts, telemetry, or remote dependencies required.
+---
+
+## Architecture & Layout
+
+```text
+┌─────────────────┐  ┌──────────────────────────────────────────────────────────┐
+│  SocialPlanner  │  │  Top Bar: [Search] [Filter] [☀️/🌙 Theme] [+ New Post]   │
+├─────────────────┤  ├──────────────────────────────────────────────────────────┤
+│ 📋 Board        │  │                                                          │
+│ 🧠 Brand Brain  │  │  Active View:                                            │
+│ 📐 Formulas     │  │  - Kanban Columns (Backlog, Draft, Ready, Published)     │
+│ 🪝 Hook Vault   │  │  - Markdown Editor / Viewer (Identity, Voice, Funnel)    │
+│ 🔗 Connections  │  │  - Relational Matrix & Linking Inspector                 │
+│ ⚡ AI Studio    │  │  - 1-Click Context Bundle & System Prompt Exporter       │
+│                 │  │                                                          │
+└─────────────────┘  └──────────────────────────────────────────────────────────┘
+```
 
 ---
 
 ## The 6-Pillar Framework
-
-Every post follows a concrete narrative progression:
 
 ```text
 1. Hook & Context  ──>  2. Emotion / Conflict  ──>  3. Insight / Value
@@ -33,12 +49,12 @@ Every post follows a concrete narrative progression:
 6. Web Bridge     <──   5. Brand Connection   <──   4. Visual Proof
 ```
 
-1. **Story / Hook**: Opens with a specific situation, date, or moment.
+1. **Story / Hook**: Opens directly inside a specific situation, date, or moment.
 2. **Emotion / Conflict**: Weather, mistakes, nerves, or backstage reality.
-3. **Insight**: What the moment taught you without lecturing the reader.
-4. **Visual Proof**: Specific photo context (lighting, subject, setting).
-5. **Brand Connection**: Direct tie-in to why Martin Vision works this way.
-6. **Web Bridge**: Natural link to portfolio or discussion question.
+3. **Insight**: Concrete takeaway without lecturing the reader.
+4. **Visual Proof**: Specific photo or work context (lighting, subject, setting).
+5. **Brand Connection**: Natural tie-in to creator philosophy.
+6. **Web Bridge**: Contextual link to portfolio or discussion prompt.
 
 ---
 
@@ -51,11 +67,9 @@ Every post follows a concrete narrative progression:
 ### Setup
 
 ```bash
-# Clone the repository
 git clone https://github.com/Mistarin/SocialPlanner.git
 cd SocialPlanner
 
-# Install dependencies
 pip install PyQt6
 ```
 
@@ -63,26 +77,24 @@ pip install PyQt6
 
 ## Usage
 
-### Run Native Desktop App (PyQt6)
+### Run Desktop Application (PyQt6)
 
 ```bash
 python3 main.py
 ```
 
-Or run via the shell script:
+Or execute via the startup script:
 
 ```bash
 ./run.sh
 ```
 
-### Run Web Preview
-
-SocialPlanner also includes a lightweight browser UI:
+### Run Web Companion
 
 ```bash
 python3 -m http.server 8000 --directory web
 ```
-Then open `http://localhost:8000` in your browser.
+Open `http://localhost:8000` in your browser.
 
 ---
 
@@ -90,22 +102,22 @@ Then open `http://localhost:8000` in your browser.
 
 ```text
 SocialPlanner/
-├── app_gui.py             # PyQt6 desktop application & Kanban UI
-├── main.py                # Entry point
+├── app_gui.py             # PyQt6 desktop application & sidebar navigation
+├── main.py                # Application entry point
 ├── run.sh                 # Launch script
 ├── engine/
-│   ├── ai_context.py      # Prompt generator & anti-slop rules
-│   ├── db.py              # SQLite storage layer
-│   ├── models.py          # Post & Formula data models
-│   ├── pipeline.py        # 6-pillar validation & 80/20 ratio engine
-│   └── storage.py         # Markdown file reader (vaults, brand, formulas)
+│   ├── ai_context.py      # Dynamic context compiler & anti-slop exporter
+│   ├── db.py              # SQLite storage & settings layer
+│   ├── models.py          # Data models (Post, Formula, BrandProfile)
+│   ├── pipeline.py        # 6-pillar validation & 80/20 balance engine
+│   └── storage.py         # Markdown reader/writer & interconnection mapper
 ├── data/
-│   ├── brand/             # Brand voice & funnel guidelines
-│   ├── formulas/          # 6 content formula templates
+│   ├── brand/             # Markdown files for identity, voice rules, funnel
+│   ├── formulas/          # 6 core storytelling formula templates
 │   ├── hooks/             # Tested hook vault
-│   └── posts/             # Sample post markdown files
+│   └── posts/             # Post markdown files
 ├── tests/                 # Unit test suite
-└── web/                   # HTML/CSS browser preview
+└── web/                   # Companion HTML/CSS preview
 ```
 
 ---

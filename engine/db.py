@@ -1,6 +1,6 @@
 """
 SQLite Database Engine for SocialPlanner.
-Completely local, file-backed, zero-server architecture.
+Completely local, file-backed, zero-server architecture with interconnection support.
 """
 import sqlite3
 import json
@@ -15,6 +15,7 @@ class Database:
         self.db_path = db_path or DB_PATH
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.init_schema()
+        self.migrate_schema()
         self.seed_defaults()
 
     def get_connection(self) -> sqlite3.Connection:
@@ -26,7 +27,7 @@ class Database:
         with self.get_connection() as conn:
             cursor = conn.cursor()
             
-            # Posts table (6-Pillar Content Creator Flow)
+            # Posts table (6-Pillar Creator Flow)
             cursor.execute("""
             CREATE TABLE IF NOT EXISTS posts (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -35,17 +36,18 @@ class Database:
                 category TEXT NOT NULL DEFAULT 'story', -- 'story', 'knowhow', 'brand'
                 target_date TEXT,
                 
-                -- The 6 Core Pillars of Martin Vision Content Flow
+                -- The 6 Core Pillars of Content Creator Flow
                 pillar_story TEXT NOT NULL DEFAULT '',       -- 1. PŘÍBĚH (Hook & Context)
                 pillar_emotion TEXT NOT NULL DEFAULT '',     -- 2. EMOCE / KONFLIKT (Problem/Surprise)
                 pillar_insight TEXT NOT NULL DEFAULT '',     -- 3. MYŠLENKA (Core takeaway/value)
                 pillar_visual TEXT NOT NULL DEFAULT '',      -- 4. FOTOGRAFIE / DŮKAZ (Visual proof)
-                pillar_brand TEXT NOT NULL DEFAULT '',       -- 5. MARTIN VISION (Brand connection)
+                pillar_brand TEXT NOT NULL DEFAULT '',       -- 5. BRAND (Brand connection)
                 pillar_web TEXT NOT NULL DEFAULT '',         -- 6. PŘECHOD NA WEB (Subtle CTA)
                 
                 full_post_text TEXT NOT NULL DEFAULT '',     -- Assembled final post
                 notes TEXT NOT NULL DEFAULT '',
                 tags TEXT NOT NULL DEFAULT '[]',             -- JSON array of tags
+                links TEXT NOT NULL DEFAULT '[]',            -- JSON array of linked post/hook/formula IDs
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
             );
@@ -61,13 +63,23 @@ class Database:
             );
             """)
 
-            # Brand parameters & settings
+            # Settings
             cursor.execute("""
             CREATE TABLE IF NOT EXISTS settings (
                 key TEXT PRIMARY KEY,
                 value TEXT NOT NULL
             );
             """)
+            conn.commit()
+
+    def migrate_schema(self):
+        """Ensures all columns exist in case of upgrading an existing database."""
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("PRAGMA table_info(posts)")
+            columns = [row["name"] for row in cursor.fetchall()]
+            if "links" not in columns:
+                cursor.execute("ALTER TABLE posts ADD COLUMN links TEXT NOT NULL DEFAULT '[]'")
             conn.commit()
 
     def seed_defaults(self):
@@ -80,27 +92,24 @@ class Database:
                 now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 starter_posts = [
                     (
-                        "Paměť vs. technická dokonalost",
+                        "Paměť a technická dokonalost",
                         "ready",
                         "story",
                         "2026-08-25",
-                        "Včera jsem se díval na jednu ze svých starších fotek a uvědomil si něco zvláštního.",
-                        "Technicky je dnes spousta mých fotek lepších – lepší skla, čistší úpravy. Ale ty staré mají něco, co technicky dokonalá fotka nemá: skutečnou paměť a syrovou emoci.",
-                        "Fotografie nemá být jen hezká na obrazovce. Její hodnota je v tom, co člověku vrátí za deset let.",
-                        "Černobílý zrnitý portrét ve večerním světle, mírně neostrý v pozadí.",
-                        "Přesně na tom stavím Martin Vision. Nechci dělat sterilní obrázky, ale záznam skutečných momentů.",
-                        "Některé z nich najdeš tady: martinvision.cz",
-                        """Včera jsem se díval na jednu ze svých starších fotek a uvědomil si něco zvláštního.
+                        "Včera jsem procházel archiv fotek z roku 2018 a všiml si zajímavého rozdílu.",
+                        "Dnes mám ostřejší objektivy i čistší barvy, ale ty staré snímky v sobě drží přesnou atmosféru onoho večera.",
+                        "Fotografie má fungovat jako paměť – vrátit člověku za deset let autentický pocit z daného dne.",
+                        "Černobílý zrnitý portrét ve večerním protisvětle.",
+                        "Přesně z toho vycházím při své každodenní tvorbě.",
+                        "Vybrané série a příběhy najdete na webu.",
+                        """Včera jsem procházel archiv fotek z roku 2018 a všiml si zajímavého rozdílu. Dnes mám ostřejší objektivy, čistší barvy i více zkušeností, ale tyhle staré snímky v sobě drží přesnou náladu onoho večera.
 
-Technicky je dnes spousta mých fotek lepších – lepší skla, čistší úpravy. Ale ty staré mají něco, co technicky dokonalá fotka nemá: skutečnou paměť a syrovou emoci.
+Fotografie má fungovat jako paměť – vrátit člověku za deset let autentický pocit z daného dne. Přesně z toho vycházím při své tvorbě.
 
-Fotografie nemá být jen hezká na obrazovce. Její hodnota je v tom, co člověku vrátí za deset let.
-
-Přesně na tom stavím Martin Vision. Nechci dělat sterilní obrázky, ale záznam skutečných momentů.
-
-Některé z nich najdeš tady: martinvision.cz""",
-                        "Ověřený formát, publikovat v úterý večer.",
-                        "[\"filozofie\", \"paměť\", \"threads\"]",
+Vybrané série a příběhy najdete na webu.""",
+                        "Publikovat v úterý večer.",
+                        "[\"filozofie\", \"paměť\"]",
+                        "[\"6_proc_jsem_fotku_udelal\"]",
                         now, now
                     ),
                     (
@@ -108,47 +117,43 @@ Některé z nich najdeš tady: martinvision.cz""",
                         "draft",
                         "story",
                         "2026-08-27",
-                        "„Já se strašně nerad fotím. Na každé fotce vypadám divně.“",
-                        "Byla první věta, kterou mi řekl při příchodu. Prvních 20 minut jsme foťák vůbec nevytáhli. Jen jsme si sedli na kafe a mluvili o tom, proč má ze svícení a pózování křeč.",
-                        "Fotogeničnost není vrozený talent. Je to jen otázka toho, jestli se před objektivem cítíte bezpečně a můžete být sami sebou.",
-                        "Přirozený, neformální portrét s upřímným smíchem z kavárny.",
-                        "Proto ve své práci nikdy nenutím lidi pózovat podle šablon.",
-                        "Pokud hledáte focení bez stresu: martinvision.cz",
-                        """„Já se strašně nerad fotím. Na každé fotce vypadám divně.“
+                        "„Já se nerad fotím, na každé fotce vypadám křečovitě,“ řekl mi David hned ve dveřích.",
+                        "Prvních dvacet minut jsme fotoaparát vůbec nevytáhli. Jen jsme si sedli na kávu a mluvili o jeho projektech.",
+                        "Přirozený portrét vzniká ve chvíli, kdy člověk nemusí nic předstírat a opadne stres z pózování.",
+                        "Uvolněný portrét s přirozeným smíchem z kavárny.",
+                        "Proto ve své práci nikdy nenutím lidi do strnulých katalogových pozic.",
+                        "Pokud hledáte focení bez stresu, podívejte se na web.",
+                        """„Já se nerad fotím, na každé fotce vypadám křečovitě,“ řekl mi David hned ve dveřích kavárny.
 
-Byla první věta, kterou mi řekl při příchodu. Prvních 20 minut jsme foťák vůbec nevytáhli. Jen jsme si sedli na kafe a mluvili o tom, proč má ze svícení a pózování křeč.
+Místo pózování jsme si dali kávu a půl hodiny mluvili o jeho projektech. Fotoaparát jsem vzal do ruky až ve chvíli, kdy se rozhovor rozběhl a přestali jsme řešit samotné focení.
 
-Fotogeničnost není vrozený talent. Je to jen otázka toho, jestli se před objektivem cítíte bezpečně a můžete být sami sebou.
+Když dostal hotové snímky, napsal mi: „Tohle je první fotka, na které se poznávám.“ Přirozený portrét totiž vzniká ve chvíli, kdy člověk nemusí nic předstírat.
 
-Proto ve své práci v Martin Vision nikdy nenutím lidi pózovat podle šablon.
-
-Pokud hledáte focení bez stresu: martinvision.cz""",
-                        "Vhodné pro přechod na portrétní zakázky.",
+Pokud hledáte focení bez křečovitých póz, podívejte se na web.""",
+                        "Vhodné pro představení portrétního přístupu.",
                         "[\"portréty\", \"psychologie\"]",
+                        "[\"5_pribeh_cloveka\"]",
                         now, now
                     ),
                     (
-                        "Romantika na sítích vs. realita v terénu",
+                        "Romantika na sítích a realita v terénu",
                         "backlog",
                         "story",
                         None,
-                        "Na Instagramu romantika jako z filmu. Realita? 6 °C, vítr a promočené boty.",
-                        "Klientka stála zabalená v péřovce s termoskou s čajem a fotili jsme vždy v 15vteřinových intervalech, když ustal déšť.",
-                        "Ty nejlepší momenty často nevznikají v dokonalém komfortu, ale při společném smíchu nad absurditou počasí.",
-                        "Pár na vyhlídce v dešti pod dekou + fotka zákulisí s termoskou.",
-                        "Autenticita pro mě vždycky bude víc než aranžované ateliérové teplo.",
-                        "Příběhy z focení: martinvision.cz",
-                        """Na Instagramu romantika jako z filmu. Realita? 6 °C, vítr a promočené boty.
+                        "Na fotce vypadají jako ve filmovém objetí, ale za objektivem bylo 6 °C, vítr a bláto.",
+                        "Klientka stála zabalená v péřové bundě s termoskou s čajem a fotili jsme vždy v krátkých intervalech, když ustal déšť.",
+                        "Společný smích nad absurditou situace dostal do tváří uvolněnost, která by v teplém ateliéru nevznikla.",
+                        "Pár na vyhlídce v dešti pod dekou + backstage záběr s termoskou.",
+                        "Autentická nálada je pro mě víc než sterilní aranžmá.",
+                        "Další reportáže z terénu najdete na webu.",
+                        """Na fotce vypadají jako ve filmovém objetí, ale za objektivem bylo 6 °C, foukal vítr a všude kolem bylo bláto.
 
-Klientka stála zabalená v péřovce s termoskou s čajem a fotili jsme vždy v 15vteřinových intervalech, když ustal déšť.
+Mezi jednotlivými sériemi jsme pili čaj z termosky, čistili boty a čekali, až na chvíli přejde přeháňka. Právě tenhle společný smích nad celou situací jim do tváří dostal výraz, který by v teplém ateliéru nevznikl.
 
-Ty nejlepší momenty často nevznikají v dokonalém komfortu, ale při společném smíchu nad absurditou počasí.
-
-Autenticita pro mě v Martin Vision vždycky bude víc než aranžované ateliérové teplo.
-
-Příběhy z focení: martinvision.cz""",
-                        "Skvělý kontrast do backstage série.",
+Další příběhy z terénu najdete na webu.""",
+                        "Ukázka terénní práce a zákulisí.",
                         "[\"backstage\", \"realita\"]",
+                        "[\"4_foto_vs_realita\"]",
                         now, now
                     )
                 ]
@@ -158,8 +163,8 @@ Příběhy z focení: martinvision.cz""",
                     title, status, category, target_date,
                     pillar_story, pillar_emotion, pillar_insight,
                     pillar_visual, pillar_brand, pillar_web,
-                    full_post_text, notes, tags, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                    full_post_text, notes, tags, links, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                 """, starter_posts)
                 conn.commit()
 
@@ -203,13 +208,17 @@ Příběhy z focení: martinvision.cz""",
             if isinstance(tags, list):
                 tags = json.dumps(tags)
 
+            links = data.get("links", "[]")
+            if isinstance(links, list):
+                links = json.dumps(links)
+
             if post_id:
                 cursor.execute("""
                 UPDATE posts SET
                     title = ?, status = ?, category = ?, target_date = ?,
                     pillar_story = ?, pillar_emotion = ?, pillar_insight = ?,
                     pillar_visual = ?, pillar_brand = ?, pillar_web = ?,
-                    full_post_text = ?, notes = ?, tags = ?, updated_at = ?
+                    full_post_text = ?, notes = ?, tags = ?, links = ?, updated_at = ?
                 WHERE id = ?;
                 """, (
                     data.get("title", "Bez názvu"),
@@ -225,6 +234,7 @@ Příběhy z focení: martinvision.cz""",
                     full_text,
                     data.get("notes", ""),
                     tags,
+                    links,
                     now,
                     post_id
                 ))
@@ -236,8 +246,8 @@ Příběhy z focení: martinvision.cz""",
                     title, status, category, target_date,
                     pillar_story, pillar_emotion, pillar_insight,
                     pillar_visual, pillar_brand, pillar_web,
-                    full_post_text, notes, tags, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                    full_post_text, notes, tags, links, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                 """, (
                     data.get("title", "Nový příspěvek"),
                     data.get("status", "draft"),
@@ -252,6 +262,7 @@ Příběhy z focení: martinvision.cz""",
                     full_text,
                     data.get("notes", ""),
                     tags,
+                    links,
                     now, now
                 ))
                 conn.commit()
@@ -271,6 +282,21 @@ Příběhy z focení: martinvision.cz""",
             conn.commit()
             return cursor.rowcount > 0
 
+    # ================= SETTINGS & PREFERENCES =================
+
+    def get_setting(self, key: str, default: str = "") -> str:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT value FROM settings WHERE key = ?", (key,))
+            row = cursor.fetchone()
+            return row["value"] if row else default
+
+    def set_setting(self, key: str, value: str):
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", (key, value))
+            conn.commit()
+
     # ================= HOOKS =================
 
     def get_hooks(self) -> List[Dict[str, Any]]:
@@ -278,3 +304,4 @@ Příběhy z focení: martinvision.cz""",
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM hooks ORDER BY category, id")
             return [dict(r) for r in cursor.fetchall()]
+

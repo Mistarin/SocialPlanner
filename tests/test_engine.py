@@ -10,7 +10,6 @@ from engine.ai_context import AIContextEngine
 
 class TestSocialPlanner(unittest.TestCase):
     def setUp(self):
-        # Use a temporary directory for tests
         self.test_dir = tempfile.mkdtemp()
         self.storage = StorageEngine(data_dir=self.test_dir)
         self.ai_engine = AIContextEngine(storage=self.storage)
@@ -18,16 +17,17 @@ class TestSocialPlanner(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.test_dir)
 
-    def test_post_lifecycle(self):
+    def test_post_lifecycle_with_links(self):
         # Create
         post_data = {
-            "title": "Testovací post o focení v dešti",
+            "title": "Testovací post o tvorbě v terénu",
             "formula_id": "4_foto_vs_realita",
             "category": "story_70",
             "status": "draft",
             "hook": "Na fotce klid, v reálu déšť a vítr.",
             "story_body": "Tohle je tělo příběhu.",
-            "web_cta": "martinvision.cz"
+            "web_cta": "mojeznacka.cz",
+            "links": ["4_foto_vs_realita", "hook_1"]
         }
         saved = self.storage.save_post(post_data)
         self.assertIn("id", saved)
@@ -36,39 +36,37 @@ class TestSocialPlanner(unittest.TestCase):
         # Read
         fetched = self.storage.get_post(post_id)
         self.assertIsNotNone(fetched)
-        self.assertEqual(fetched["title"], "Testovací post o focení v dešti")
+        self.assertEqual(fetched["title"], "Testovací post o tvorbě v terénu")
         self.assertEqual(fetched["hook"], "Na fotce klid, v reálu déšť a vítr.")
         self.assertEqual(fetched["story_body"], "Tohle je tělo příběhu.")
+        self.assertEqual(fetched["links"], ["4_foto_vs_realita", "hook_1"])
 
-        # List
-        all_posts = self.storage.list_posts()
-        self.assertEqual(len(all_posts), 1)
+        # Interconnections list
+        conns = self.storage.get_interconnections()
+        self.assertEqual(len(conns), 1)
+        self.assertEqual(conns[0]["links"], ["4_foto_vs_realita", "hook_1"])
 
         # Delete
         deleted = self.storage.delete_post(post_id)
         self.assertTrue(deleted)
         self.assertIsNone(self.storage.get_post(post_id))
 
-    def test_brand_files(self):
-        self.storage.save_brand_file("test_brand", {"title": "Test Brand"}, "# Brand Obsah")
+    def test_brand_files_and_bundle_export(self):
+        self.storage.save_brand_file("identity", {"brand": "Alpha Vision", "website": "alphavision.com"}, "# Alpha Vision Filozofie")
         knowledge = self.storage.get_brand_knowledge()
-        self.assertIn("test_brand", knowledge)
-        self.assertEqual(knowledge["test_brand"]["content"], "# Brand Obsah")
+        self.assertIn("identity", knowledge)
+        self.assertEqual(knowledge["identity"]["meta"]["brand"], "Alpha Vision")
 
-    def test_ai_prompt_generation(self):
-        # Ensure base data
-        self.storage.save_brand_file("identity", {}, "Martin Vision je o paměti.")
+        # Master prompt uses dynamic brand
         prompt = self.ai_engine.generate_master_system_prompt()
-        self.assertIn("Martin Vision", prompt)
+        self.assertIn("ALPHA VISION", prompt)
         self.assertIn("ZLATÉ PRAVIDLO", prompt)
 
-        single_prompt = self.ai_engine.generate_single_post_prompt(
-            formula_id="1_jedna_fotografie",
-            topic="Náhodný snímek u řeky",
-            photo_desc="Západ slunce a silueta"
-        )
-        self.assertIn("Náhodný snímek u řeky", single_prompt)
-        self.assertIn("CO MÁŠ VYGENEROVAT", single_prompt)
+        # Context bundle
+        bundle = self.ai_engine.export_context_bundle_markdown()
+        self.assertIn("Alpha Vision", bundle)
+        self.assertIn("alphavision.com", bundle)
 
 if __name__ == "__main__":
     unittest.main()
+

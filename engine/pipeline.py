@@ -1,15 +1,15 @@
 """
-Martin Vision 6-Pillar Content Creator Pipeline.
-PŘÍBĚH → EMOCE/KONFLIKT → MYŠLENKA → FOTOGRAFIE/DŮKAZ → MARTIN VISION → PŘECHOD NA WEB
+6-Pillar Content Creator Pipeline Engine.
+PŘÍBĚH → EMOCE/KONFLIKT → MYŠLENKA → DŮKAZ → BRAND → PŘECHOD NA WEB
 """
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, List, Tuple, Optional
 
 # Pre-defined types of emotions & conflict
 EMOTION_TYPES = [
-    "Problém (překážka při focení)",
+    "Problém (překážka při tvorbě)",
     "Překvapení (nečekaný zvrat)",
     "Chyba (upřímné přiznání)",
-    "Dilema (rozhodování fotografa)",
+    "Dilema (rozhodování tvůrce)",
     "Kontrast (očekávání vs. realita)",
     "Nostalgie (čas a vzpomínky)",
     "Nečekaný výsledek (náhoda)",
@@ -18,21 +18,21 @@ EMOTION_TYPES = [
 
 # Visual proof types
 VISUAL_PROOF_TYPES = [
-    "Výsledná fotografie",
-    "Před / Po (RAW vs Finál)",
+    "Výsledná ukázka / snímek",
+    "Před / Po (Proces vs Finál)",
     "Zákulisí (Backstage realita)",
-    "Lokace & Světlo",
+    "Prostředí & Kontext",
     "Nepovedený pokus",
-    "Série fotografií",
+    "Série ukázek",
     "Detail / Momentka"
 ]
 
 # Web transition styles
 WEB_TRANSITION_STYLES = [
-    "Některé z nich najdeš tady: martinvision.cz",
-    "Více mojí práce a příběhů najdeš na martinvision.cz",
-    "Pokud hledáte podobný přístup: martinvision.cz",
-    "Bez odkazu (čistý dosah & engagement)"
+    "Některé z nich najdete na webu",
+    "Více k mému přístupu a tvorbě najdete na webu",
+    "Pokud hledáte podobný přístup, podívejte se na web",
+    "Bez odkazu (čistý dosah & diskuze v komentářích)"
 ]
 
 class ContentPipeline:
@@ -45,7 +45,7 @@ class ContentPipeline:
         web_cta: str
     ) -> str:
         """
-        Assembles the final Threads post text following the 6-pillar formula.
+        Assembles the final post text following the 6-pillar formula.
         """
         sections = []
         if story.strip():
@@ -65,8 +65,7 @@ class ContentPipeline:
     def calculate_balance_ratio(story_part: str, brand_part: str) -> Tuple[int, int]:
         """
         Calculates the ratio between genuine value (story + emotion + insight)
-        and Martin Vision branding (brand + web CTA).
-        Goal is 80% value / 20% brand.
+        and brand/web CTA. Goal is 80% story value / 20% brand connection.
         """
         len_story = len(story_part.strip())
         len_brand = len(brand_part.strip())
@@ -85,31 +84,35 @@ class ContentPipeline:
         emotion_type: str,
         insight_idea: str,
         visual_type: str,
-        web_style: str
+        web_style: str,
+        brand_name: str = "Tvoje Značka",
+        brand_url: str = ""
     ) -> str:
         """
-        Generates a targeted AI prompt to generate or refine a post adhering strictly
-        to the 6-pillar system and the 80/20 rule.
+        Generates a targeted AI prompt adhering strictly to the 6-pillar system,
+        the 80/20 rule, and anti-slop guidelines.
         """
-        return f"""# MARTIN VISION (martinvision.cz) — THREADS POST GENERATOR
+        web_ref = brand_url if brand_url else "web"
+        return f"""# {brand_name.upper()} — THREADS POST GENERATOR
 
-Vygeneruj autentický příspěvek pro Threads přesně podle 6-pilířového systému Martin Vision.
+Vygeneruj autentický příspěvek pro Threads přesně podle 6-pilířového systému značky {brand_name}.
 
 ### 6 PILÍŘŮ STRUKTURY:
-1. **PŘÍBĚH (Hook):** Začni konkrétním příběhem / situací (ŽÁDNÁ reklama ani popis služeb na začátku).
+1. **PŘÍBĚH (Hook):** Začni konkrétním příběhem / situací (ŽÁDNÁ reklama ani prodejní nabídka na začátku).
 2. **EMOCE / KONFLIKT:** Zahrň emoci: {emotion_type or 'Překvapení / Kontrast'}.
-3. **MYŠLENKA (Insight):** Hlubší postřeh, který z příběhu vyplývá (čistá hodnota pro čtenáře).
-4. **FOTOGRAFIE / DŮKAZ:** Typ vizuálu: {visual_type or 'Výsledná fotografie'}.
-5. **MARTIN VISION:** Nenásilné propojení s vizí značky (žádné 'kupte si focení', ale 'přesně proto stavím Martin Vision na...').
-6. **PŘECHOD NA WEB:** {web_style or 'Některé z nich najdeš tady: martinvision.cz'}.
+3. **MYŠLENKA (Insight):** Hlubší postřeh, který z příběhu vyplývá (hodnota a vhled pro čtenáře).
+4. **FOTOGRAFIE / DŮKAZ:** Vizuální kontext: {visual_type or 'Výsledná fotografie / ukázka'}.
+5. **PROPOJENÍ SE ZNAČKOU:** Přirozené spojení s vizí a hodnotami {brand_name}.
+6. **PŘECHOD NA WEB:** {web_style or f'Odkaz na {web_ref} nebo otázka do diskuze'}.
 
 ### PARAMETRY ZADÁNÍ:
-- **Téma:** {topic or 'Autentická momentka vs. aranžovaná póza'}
-- **Základ příběhu / Hook:** {story_hook or 'Navrhni silný příběh ze zákulisí focení.'}
-- **Hlavní myšlenka:** {insight_idea or 'Fotografie má vrátit vzpomínku, ne jen být hezká.'}
+- **Téma:** {topic or 'Autentická momentka vs. aranžovaná scéna'}
+- **Základ příběhu / Hook:** {story_hook or 'Navrhni silný příběh ze zákulisí.'}
+- **Hlavní myšlenka:** {insight_idea or 'Pravdivost a paměť okamžiku přetrvá déle než dokonalé pózy.'}
 
-### ZLATÉ PRAVIDLO (80/20):
-80 % příspěvku musí být zajímavých a poutavých samo o sobě. Pouze 20 % smí tvořit napojení na Martin Vision.
-
-Výstup naformátuj přímo jako hotový Threads post v krátkých odstavcích (1–2 věty).
+### ZLATÉ PRAVIDLO (80/20 & ANTI-SLOP):
+- 80 % příspěvku musí být zajímavých samo o sobě (příběh, vhled). Pouze 20 % smí tvořit napojení na {brand_name}.
+- Žádné binární kontrasty („Není to X, je to Y“), žádné generální poučky na konci, žádné „broetry“ řádkování (1 věta = 1 odstavec).
+- Česká typografie: uvozovky dole a nahoře (`„...“`), pomlčky s mezerou (` – `).
 """
+

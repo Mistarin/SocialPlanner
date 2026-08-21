@@ -1,29 +1,28 @@
 ---
-title: "Threads → Web Funnel strategie"
-website_target: "martinvision.cz"
+title: "Obsah → Web Funnel strategie"
+website_target: "creatorbrand.cz"
 funnel_steps: "Příběh → Emoce/Problém → Myšlenka → Ukázka → Přirozený přechod na web"
 ---
 
-# Threads → Web Funnel Architektura
+# Obsah → Web Funnel Architektura
 
 ## Základní vzorec příspěvku:
-1. **Hook (Úvodní věta)**: Zastaví scrollování silnou situací, kontrastem nebo myšlenkou.
-2. **Emoce / Problém**: Popis konkrétního okamžiku, napětí nebo překážky při focení.
-3. **Myšlenka / Aha-moment**: Hlubší postřeh o fotografii, lidské paměti nebo vnímání světa.
-4. **Ukázka**: Vizuální důkaz (doprovodná fotografie nebo popis scény).
-5. **Přirozený přechod na web**: Web `martinvision.cz` je uveden až na samém konci jako kontextuální rozšíření myšlenky, nikoliv nátlaková výzva k nákupu.
+1. **Hook (Úvodní věta)**: Zastaví scrollování konkrétní situací nebo momentem překvapení.
+2. **Emoce / Problém**: Popis konkrétního okamžiku, napětí nebo překážky při tvorbě.
+3. **Myšlenka / Vhled**: Hlubší postřeh o řemesle, lidské paměti nebo vnímání tématu.
+4. **Ukázka**: Vizuální nebo obsahový důkaz (fotografie, ukázka procesu, finální dílo).
+5. **Přirozený přechod na web**: Web je uveden až na samém konci jako kontextuální rozšíření myšlenky, nikoliv jako nátlaková výzva k nákupu.
 
 ## Příklad rozdílu:
 
 ### ❌ Špatně (Reklamní nátlak):
-> „Chcete podobné fotografie? Objednejte si focení na martinvision.cz.“
+> „Chcete podobné služby? Objednejte se ještě dnes na našem webu.“
 
 ### ✅ Správně (Autentický storytelling):
-> „Možná právě proto jsem vůbec založil Martin Vision. Chtěl jsem dělat fotografie, které nejsou jen pěkné na obrazovce, ale mají člověku něco připomenout.
+> „Právě kvůli takovým momentům jsem se rozhodl jít vlastní cestou. Chtěl jsem tvořit věci, které mají pro lidi dlouhodobý smysl.
 > 
-> Některé z nich najdeš tady: martinvision.cz“
+> Další příběhy a práce najdete na webu.“
 
-## Odkazy v profilu a statistiky
-- V profilu Threads může být až 5 odkazů.
+## Odkazy v profilu a distribuce
 - Web slouží jako cílová destinace pro ty, kteří se ztotožní s hodnotami značky.
-- Doplňující textové přílohy (až 10 000 znaků) lze využít pro hlubší příběhy s přirozeným odkazem.
+- Doplňující textové přílohy nebo komentáře lze využít pro hlubší příběhy s přirozeným odkazem.

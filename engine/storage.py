@@ -1,6 +1,6 @@
 """
 Markdown & YAML storage engine for SocialPlanner.
-Handles structured file persistence in transparent .md format.
+Handles structured file persistence in transparent .md format with interconnection support.
 """
 import os
 import re
@@ -62,6 +62,8 @@ class StorageEngine:
                 meta["id"] = meta.get("id", file_path.stem)
                 meta["filename"] = file_path.name
                 meta["story_body"] = body
+                if "links" not in meta or not isinstance(meta["links"], list):
+                    meta["links"] = []
                 posts.append(meta)
             except Exception as e:
                 print(f"Error reading post file {file_path}: {e}")
@@ -79,6 +81,8 @@ class StorageEngine:
                 meta["id"] = post_id
                 meta["filename"] = file_path.name
                 meta["story_body"] = body
+                if "links" not in meta or not isinstance(meta["links"], list):
+                    meta["links"] = []
                 return meta
         return None
 
@@ -119,7 +123,7 @@ class StorageEngine:
     # ================= Formulas CRUD =================
 
     def list_formulas(self) -> List[Dict[str, Any]]:
-        """Returns all 6 core storytelling formulas."""
+        """Returns all core storytelling formulas."""
         formulas = []
         for file_path in sorted(self.formulas_dir.glob("*.md")):
             try:
@@ -139,6 +143,22 @@ class StorageEngine:
             if f.get("id") == formula_id or str(f.get("number")) == str(formula_id):
                 return f
         return None
+
+    def save_formula(self, formula_data: Dict[str, Any]) -> bool:
+        """Creates or updates a formula markdown file."""
+        formula_id = formula_data.get("id")
+        if not formula_id:
+            num = formula_data.get("number", len(self.list_formulas()) + 1)
+            name_slug = re.sub(r'[^a-zA-Z0-9]+', '_', formula_data.get("name", "formula").lower()).strip('_')
+            formula_id = f"{num}_{name_slug}"
+            formula_data["id"] = formula_id
+
+        body = formula_data.pop("content", "")
+        meta = {k: v for k, v in formula_data.items() if k not in ["content"]}
+        file_path = self.formulas_dir / f"{formula_id}.md"
+        content = self.dump_markdown_with_frontmatter(meta, body)
+        file_path.write_text(content, encoding="utf-8")
+        return True
 
     # ================= Brand Knowledge =================
 
@@ -181,3 +201,34 @@ class StorageEngine:
         content = self.dump_markdown_with_frontmatter(meta, body)
         hook_file.write_text(content, encoding="utf-8")
         return True
+
+    # ================= Interconnections =================
+
+    def get_interconnections(self) -> List[Dict[str, Any]]:
+        """
+        Builds a map of all relations between posts, formulas, and hooks.
+        """
+        posts = self.list_posts()
+        formulas = {f["id"]: f.get("name", f["id"]) for f in self.list_formulas()}
+        connections = []
+
+        for p in posts:
+            post_id = p.get("id", "")
+            title = p.get("title", "Bez názvu")
+            formula_id = p.get("formula_id", "")
+            links = p.get("links", [])
+            category = p.get("category", "")
+            status = p.get("status", "")
+
+            connections.append({
+                "post_id": post_id,
+                "title": title,
+                "status": status,
+                "category": category,
+                "formula_id": formula_id,
+                "formula_name": formulas.get(formula_id, formula_id),
+                "links": links,
+                "tags": p.get("tags", [])
+            })
+        return connections
+

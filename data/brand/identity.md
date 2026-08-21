@@ -1,22 +1,20 @@
 ---
-title: "Identita a filozofie Martin Vision"
-brand: "Martin Vision"
-website: "martinvision.cz"
-core_message: "Fotografie není jen o tom, aby byla hezká. Má za pár let člověku něco vrátit."
+title: "Identita a filozofie značky"
+brand: "Creator Brand"
+website: "creatorbrand.cz"
+core_message: "Skutečná hodnota obsahu je v příběhu, pravdivosti a dlouhodobé paměti."
 created_at: "2026-08-21T01:00:00"
 ---
 
-# Filozofie a Mise Martin Vision
+# Filozofie a Mise značky
 
 ## Hlavní myšlenka
-Většina fotografů prodává technickou dokonalost – rozlišení, ostré objektivy, dokonalé barevné profily a vyžehlené filtry.
+Většina tvůrců se soustředí na sterilní formu a okamžitý prodej. Naše práce stojí na dlouhodobé hodnotě a důvěře.
 
-**Martin Vision stojí na opačném principu:**
-Technicky je dnes spousta fotografií skvělá. Ale technická dokonalost sama o sobě nevytváří emoci ani vzpomínku.
-Skutečná hodnota fotografie je **paměť** – schopnost vrátit člověku za 5, 10 nebo 20 let přesný pocit z daného okamžiku, atmosféru místa a pravdivost lidí.
+Technicky je dnes spousta obsahu na sítích dokonalá, ale technická dokonalost sama o sobě nevytváří emoci ani vztah. Skutečná hodnota tvorby je **autentičnost a paměť** – schopnost zprostředkovat pravdivou zkušenost bez reklamních klišé.
 
 ## Klíčové pilíře značky
-1. **Autentičnost před strojeností**: Focení není pózování v ateliéru, ale zachycení skutečné lidské podstaty a neopakovatelné nálady.
-2. **Příběh za každým záběrem**: Žádná fotografie nevzniká ve vakuu. Každý snímek má kontext – světlo, náhodu, překážku nebo lidské setkání.
-3. **Důvěra a otevřenost**: Nebojíme se mluvit o chybách, o tom, co se nepovedlo, ani o realitě počasí a náročnosti práce.
-4. **Přirozený přechod na web**: Web `martinvision.cz` není tlačen jako nákupní košík, ale jako přirozené pokračování myšlenky a galerie hlubších příběhů.
+1. **Autentičnost před strojeností**: Tvorba vychází z reálných situací, ne z umělých póz.
+2. **Příběh za každým výstupem**: Žádný post nevzniká ve vakuu. Každý obsah má kontext – okolnosti, rozhodování, překážku nebo lidské setkání.
+3. **Otevřenost a řemeslo**: Mluvíme věcně o chybách, postupech a reálných podmínkách práce.
+4. **Přirozený přechod na web**: Web slouží jako přirozené rozšíření myšlenky a hlubší portfolio, nikoliv jako nátlakový prodejní trychtýř.
