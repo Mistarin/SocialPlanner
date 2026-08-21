@@ -2,6 +2,7 @@
 SocialPlanner — Dynamic Markdown-Driven Content Planning OS.
 Native PyQt6 Apple-style workspace with 6-Pillar Creator Flow,
 Sidebar Navigation, Interconnection Graph, and 1-Click AI Context Studio.
+Clean vector iconography with zero emoji.
 """
 import sys
 import os
@@ -12,7 +13,7 @@ from datetime import datetime
 from typing import Optional, Dict, Any, List
 
 from PyQt6.QtCore import Qt, pyqtSignal, QSize, QDate, QTimer
-from PyQt6.QtGui import QFont, QIcon, QColor, QPalette, QClipboard, QAction, QKeySequence
+from PyQt6.QtGui import QFont, QIcon, QColor, QPalette, QClipboard, QAction, QKeySequence, QPixmap
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QGridLayout, QLabel, QPushButton, QLineEdit, QTextEdit, QComboBox,
@@ -24,11 +25,11 @@ from PyQt6.QtWidgets import (
 from engine.db import Database
 from engine.storage import StorageEngine
 from engine.ai_context import AIContextEngine
+from engine.icons import get_vector_icon
 from engine.pipeline import (
     ContentPipeline, EMOTION_TYPES, VISUAL_PROOF_TYPES, WEB_TRANSITION_STYLES
 )
 
-# Apple-Style Semantic Tokens & Styling (Dark / Light)
 DARK_THEME = """
 QWidget {
     background-color: #18191B;
@@ -215,10 +216,6 @@ QScrollBar::handle:vertical {
     background: #3A3B40;
     border-radius: 3px;
     min-height: 20px;
-}
-
-QScrollBar::handle:vertical:hover {
-    background: #55565C;
 }
 
 QProgressBar {
@@ -438,7 +435,6 @@ QProgressBar::chunk {
 """
 
 def add_apple_shadow(widget: QWidget, blur: int = 16, y_offset: int = 4, alpha: int = 40):
-    """Applies a soft Apple drop shadow effect to a widget."""
     shadow = QGraphicsDropShadowEffect(widget)
     shadow.setBlurRadius(blur)
     shadow.setOffset(0, y_offset)
@@ -447,7 +443,7 @@ def add_apple_shadow(widget: QWidget, blur: int = 16, y_offset: int = 4, alpha: 
 
 
 # ==============================================================================
-# 6-PILLAR POST BUILDER & INTERCONNECTION MODAL DIALOG
+# POST BUILDER MODAL DIALOG
 # ==============================================================================
 class PostEditorDialog(QDialog):
     def __init__(self, parent=None, post_data: Optional[Dict[str, Any]] = None, db: Optional[Database] = None, storage: Optional[StorageEngine] = None):
@@ -481,17 +477,18 @@ class PostEditorDialog(QDialog):
         header_layout.addLayout(title_box)
         header_layout.addStretch()
 
-        self.btn_ai_fill = QPushButton("⚡ Vygenerovat z osnovy")
+        self.btn_ai_fill = QPushButton("Vygenerovat z osnovy")
+        self.btn_ai_fill.setIcon(get_vector_icon("studio", "#A7A8AE", 18))
         self.btn_ai_fill.clicked.connect(self.generate_from_pillars)
         header_layout.addWidget(self.btn_ai_fill)
 
         main_layout.addLayout(header_layout)
 
-        # Content Splitter (Left: Inputs & Links, Right: Live Preview & Inspector)
+        # Content Splitter
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.setChildrenCollapsible(False)
 
-        # --- LEFT SIDE: 6 Pillars Form ---
+        # Left Column: Form
         left_widget = QWidget()
         left_layout = QVBoxLayout(left_widget)
         left_layout.setContentsMargins(0, 0, 12, 0)
@@ -506,13 +503,13 @@ class PostEditorDialog(QDialog):
         form_layout.setSpacing(12)
         form_layout.setContentsMargins(0, 0, 8, 0)
 
-        # Meta Row: Title, Status, Category, Target Date
+        # Meta Grid
         meta_grid = QGridLayout()
         meta_grid.setSpacing(10)
 
         meta_grid.addWidget(QLabel("Název konceptu:"), 0, 0)
         self.input_title = QLineEdit()
-        self.input_title.setPlaceholderText("např. Paměť starých fotografií vs technika")
+        self.input_title.setPlaceholderText("např. Paměť starých fotografií a technika")
         meta_grid.addWidget(self.input_title, 0, 1)
 
         meta_grid.addWidget(QLabel("Stav:"), 0, 2)
@@ -533,14 +530,14 @@ class PostEditorDialog(QDialog):
 
         form_layout.addLayout(meta_grid)
 
-        # Interconnection Picker: Linked Formula & Linked Hook
+        # Interconnection Frame
         link_frame = QFrame()
         link_frame.setProperty("class", "apple-card")
         link_layout = QGridLayout(link_frame)
         link_layout.setContentsMargins(12, 10, 12, 10)
         link_layout.setSpacing(8)
 
-        link_layout.addWidget(QLabel("🔗 Propojená formule:"), 0, 0)
+        link_layout.addWidget(QLabel("Propojená formule:"), 0, 0)
         self.combo_formula = QComboBox()
         formulas = self.storage.list_formulas()
         self.formula_ids = []
@@ -549,11 +546,11 @@ class PostEditorDialog(QDialog):
             self.formula_ids.append(f.get("id"))
         link_layout.addWidget(self.combo_formula, 0, 1)
 
-        link_layout.addWidget(QLabel("🔗 Propojený Hook:"), 1, 0)
+        link_layout.addWidget(QLabel("Propojený Hook:"), 1, 0)
         self.combo_hook = QComboBox()
-        self.combo_hook.addItem("-- Vyber nebo zadej vlastní --")
+        self.combo_hook.addItem("-- Vyberte nebo zadejte vlastní --")
         hooks_data = self.storage.get_hooks_vault()
-        hook_lines = [l.strip() for l in hooks_data.get("content", "").split("\n") if l.strip().startswith(("1.", "2.", "3.", "4.", "5.", "6.", "7.", "8.", "9.", "10.", "11.", "12.", "13.", "14.", "15.", "16.", "17.", "18.", "19.", "20."))]
+        hook_lines = [l.strip() for l in hooks_data.get("content", "").split("\n") if re.match(r'^\d+\.\s*', l.strip())]
         for hl in hook_lines:
             clean = re.sub(r'^\d+\.\s*', '', hl).strip('„“" ')
             self.combo_hook.addItem(clean[:65] + ("..." if len(clean) > 65 else ""))
@@ -562,15 +559,15 @@ class PostEditorDialog(QDialog):
 
         form_layout.addWidget(link_frame)
 
-        # 1. PILLAR: Story / Hook
-        form_layout.addWidget(QLabel("1. PŘÍBĚH (Hook & kontext chvíle):"))
+        # 1. Pillar
+        form_layout.addWidget(QLabel("1. PŘÍBĚH (Hook a kontext chvíle):"))
         self.txt_story = QTextEdit()
         self.txt_story.setPlaceholderText("Včera jsem procházel staré snímky a všiml si zajímavého rozdílu...")
         self.txt_story.setMaximumHeight(80)
         self.txt_story.textChanged.connect(self.update_live_preview)
         form_layout.addWidget(self.txt_story)
 
-        # 2. PILLAR: Emotion / Conflict
+        # 2. Pillar
         form_layout.addWidget(QLabel("2. EMOCE / PŘEKÁŽKA (Reálné okolnosti, překvapení, chyba):"))
         self.txt_emotion = QTextEdit()
         self.txt_emotion.setPlaceholderText("Dnes mám lepší techniku i čistší barvy, ale tyhle staré fotky mají v sobě přesnou atmosféru onoho dne...")
@@ -578,7 +575,7 @@ class PostEditorDialog(QDialog):
         self.txt_emotion.textChanged.connect(self.update_live_preview)
         form_layout.addWidget(self.txt_emotion)
 
-        # 3. PILLAR: Insight / Takeaway
+        # 3. Pillar
         form_layout.addWidget(QLabel("3. MYŠLENKA (Vhled pro čtenáře bez poučování):"))
         self.txt_insight = QTextEdit()
         self.txt_insight.setPlaceholderText("Fotografie má fungovat jako paměť – vrátit člověku za deset let autentický pocit z konkrétního momentu...")
@@ -586,13 +583,13 @@ class PostEditorDialog(QDialog):
         self.txt_insight.textChanged.connect(self.update_live_preview)
         form_layout.addWidget(self.txt_insight)
 
-        # 4. PILLAR: Visual Context
+        # 4. Pillar
         form_layout.addWidget(QLabel("4. VIZUÁL (Popis doprovodné fotografie / momentky):"))
         self.txt_visual = QLineEdit()
         self.txt_visual.setPlaceholderText("Černobílý zrnitý portrét ve večerním protisvětle...")
         form_layout.addWidget(self.txt_visual)
 
-        # 5. PILLAR: Brand Connection
+        # 5. Pillar
         form_layout.addWidget(QLabel("5. PROPOJENÍ SE ZNAČKOU (Přirozená návaznost na vizi):"))
         self.txt_brand = QTextEdit()
         self.txt_brand.setPlaceholderText("Přesně z toho vycházím při své každodenní tvorbě...")
@@ -600,7 +597,7 @@ class PostEditorDialog(QDialog):
         self.txt_brand.textChanged.connect(self.update_live_preview)
         form_layout.addWidget(self.txt_brand)
 
-        # 6. PILLAR: Web CTA
+        # 6. Pillar
         form_layout.addWidget(QLabel("6. PŘECHOD NA WEB (Nenásilný závěr / odkaz):"))
         self.combo_web_cta = QComboBox()
         self.combo_web_cta.setEditable(True)
@@ -612,7 +609,7 @@ class PostEditorDialog(QDialog):
         left_layout.addWidget(scroll_area)
         splitter.addWidget(left_widget)
 
-        # --- RIGHT SIDE: Live Threads Preview & Inspector ---
+        # Right Column: Live Preview & Inspector
         right_widget = QWidget()
         right_layout = QVBoxLayout(right_widget)
         right_layout.setContentsMargins(12, 0, 0, 0)
@@ -625,7 +622,7 @@ class PostEditorDialog(QDialog):
         preview_layout.setSpacing(10)
 
         p_header = QHBoxLayout()
-        p_title = QLabel("Live Náhled (Threads Sazba)")
+        p_title = QLabel("Live Náhled (Sazba Threads)")
         p_title.setProperty("class", "card-title")
         p_header.addWidget(p_title)
         p_header.addStretch()
@@ -635,12 +632,11 @@ class PostEditorDialog(QDialog):
         p_header.addWidget(self.lbl_char_count)
         preview_layout.addLayout(p_header)
 
-        # Live assembled post text editor
         self.txt_assembled = QTextEdit()
         self.txt_assembled.setPlaceholderText("Zde se automaticky skládá finální text příspěvku...")
         preview_layout.addWidget(self.txt_assembled)
 
-        # 80/20 Ratio Inspector
+        # 80/20 Ratio
         ratio_box = QVBoxLayout()
         ratio_box.setSpacing(4)
         
@@ -659,9 +655,10 @@ class PostEditorDialog(QDialog):
         ratio_box.addWidget(self.ratio_progress)
         preview_layout.addLayout(ratio_box)
 
-        # Quick Actions
+        # Actions
         btn_box = QHBoxLayout()
-        self.btn_copy = QPushButton("📋 Kopírovat text")
+        self.btn_copy = QPushButton("Kopírovat text")
+        self.btn_copy.setIcon(get_vector_icon("copy", "#A7A8AE", 18))
         self.btn_copy.clicked.connect(self.copy_post_to_clipboard)
         btn_box.addWidget(self.btn_copy)
         preview_layout.addLayout(btn_box)
@@ -672,10 +669,11 @@ class PostEditorDialog(QDialog):
         splitter.setStretchFactor(1, 2)
         main_layout.addWidget(splitter)
 
-        # Bottom Action Bar
+        # Bottom Bar
         bottom_bar = QHBoxLayout()
         if self.post_data.get("id"):
             self.btn_delete = QPushButton("Smazat příspěvek")
+            self.btn_delete.setIcon(get_vector_icon("trash", "#F87171", 16))
             self.btn_delete.setProperty("class", "danger-btn")
             self.btn_delete.clicked.connect(self.delete_post)
             bottom_bar.addWidget(self.btn_delete)
@@ -687,6 +685,7 @@ class PostEditorDialog(QDialog):
         bottom_bar.addWidget(self.btn_cancel)
 
         self.btn_save = QPushButton("Uložit příspěvek")
+        self.btn_save.setIcon(get_vector_icon("save", "#FFFFFF", 16))
         self.btn_save.setProperty("class", "primary-btn")
         self.btn_save.clicked.connect(self.save_post)
         bottom_bar.addWidget(self.btn_save)
@@ -724,7 +723,6 @@ class PostEditorDialog(QDialog):
         self.txt_brand.setPlainText(self.post_data.get("pillar_brand", ""))
         self.combo_web_cta.setCurrentText(self.post_data.get("pillar_web", ""))
         
-        # Load links if present
         links = self.post_data.get("links", [])
         if isinstance(links, str):
             try: links = json.loads(links)
@@ -765,9 +763,8 @@ class PostEditorDialog(QDialog):
             brand_name=b_meta["name"],
             brand_url=b_meta["website"]
         )
-        clipboard = QApplication.clipboard()
-        clipboard.setText(prompt)
-        QMessageBox.information(self, "AI Prompt vygenerován", "Vyladěný prompt byl zkopírován do schránky!\nVložte jej do Claude / ChatGPT a odpověď vložte zpět.")
+        QApplication.clipboard().setText(prompt)
+        QMessageBox.information(self, "AI Prompt", "Vyladěný prompt byl zkopírován do schránky.")
 
     def copy_post_to_clipboard(self):
         text = self.txt_assembled.toPlainText()
@@ -804,10 +801,8 @@ class PostEditorDialog(QDialog):
             "links": links
         }
 
-        # Save to SQLite
         self.db.save_post(data)
 
-        # Also save to Markdown file for transparency
         self.storage.save_post({
             "id": self.post_data.get("filename", "").replace(".md", "") if self.post_data.get("filename") else None,
             "title": title,
@@ -854,7 +849,7 @@ class BoardTab(QWidget):
         top_bar = QHBoxLayout()
         
         self.search_input = QLineEdit()
-        self.search_input.setPlaceholderText("🔍 Hledat v příspěvcích...")
+        self.search_input.setPlaceholderText("Hledat v příspěvcích...")
         self.search_input.setFixedWidth(260)
         self.search_input.textChanged.connect(self.refresh_board)
         top_bar.addWidget(self.search_input)
@@ -866,19 +861,20 @@ class BoardTab(QWidget):
 
         top_bar.addStretch()
 
-        self.btn_new_post = QPushButton("+ Nový příspěvek")
+        self.btn_new_post = QPushButton("Nový příspěvek")
+        self.btn_new_post.setIcon(get_vector_icon("plus", "#FFFFFF", 16))
         self.btn_new_post.setProperty("class", "primary-btn")
         self.btn_new_post.clicked.connect(self.open_new_post_dialog)
         top_bar.addWidget(self.btn_new_post)
 
         layout.addLayout(top_bar)
 
-        # Columns container
+        # Columns
         self.columns_layout = QHBoxLayout()
         self.columns_layout.setSpacing(14)
 
         self.col_widgets = {}
-        for status_key, label_text in [("backlog", "💡 Nápady (Backlog)"), ("draft", "✍️ Rozpracováno"), ("ready", "✨ Připraveno"), ("published", "🚀 Publikováno")]:
+        for status_key, label_text in [("backlog", "Nápady (Backlog)"), ("draft", "Rozpracováno"), ("ready", "Připraveno"), ("published", "Publikováno")]:
             col_frame = QFrame()
             col_frame.setProperty("class", "board-column")
             add_apple_shadow(col_frame, blur=12, y_offset=2, alpha=20)
@@ -897,7 +893,6 @@ class BoardTab(QWidget):
             c_head.addWidget(c_count)
             c_layout.addLayout(c_head)
 
-            # Scroll Area for cards
             s_area = QScrollArea()
             s_area.setWidgetResizable(True)
             s_area.setFrameShape(QFrame.Shape.NoFrame)
@@ -915,7 +910,6 @@ class BoardTab(QWidget):
         layout.addLayout(self.columns_layout)
 
     def refresh_board(self):
-        # Clear existing cards
         for col in self.col_widgets.values():
             l = col["layout"]
             while l.count() > 1:
@@ -935,7 +929,6 @@ class BoardTab(QWidget):
             if status not in self.col_widgets:
                 status = "draft"
 
-            # Filter
             title = post.get("title", "").lower()
             text = post.get("full_post_text", "").lower()
             if query and query not in title and query not in text:
@@ -963,7 +956,6 @@ class BoardTab(QWidget):
         layout.setContentsMargins(12, 12, 12, 12)
         layout.setSpacing(8)
 
-        # Top row: title & date
         t_row = QHBoxLayout()
         lbl_title = QLabel(post.get("title", "Bez názvu"))
         lbl_title.setProperty("class", "card-title")
@@ -971,7 +963,6 @@ class BoardTab(QWidget):
         t_row.addWidget(lbl_title)
         layout.addLayout(t_row)
 
-        # Hook / story preview
         hook_text = post.get("pillar_story") or post.get("full_post_text", "")
         if hook_text:
             lbl_hook = QLabel(hook_text[:90] + ("..." if len(hook_text) > 90 else ""))
@@ -979,20 +970,18 @@ class BoardTab(QWidget):
             lbl_hook.setWordWrap(True)
             layout.addWidget(lbl_hook)
 
-        # Tags & Info row
         info_row = QHBoxLayout()
         cat = post.get("category", "story")
         lbl_cat = QLabel(cat)
         lbl_cat.setProperty("class", "pill-badge")
         info_row.addWidget(lbl_cat)
 
-        # Check links
         links = post.get("links", "[]")
         if isinstance(links, str):
             try: links = json.loads(links)
             except Exception: links = []
         if links:
-            lbl_link = QLabel(f"🔗 {len(links)}")
+            lbl_link = QLabel(f"Vazby: {len(links)}")
             lbl_link.setProperty("class", "pill-badge-active")
             info_row.addWidget(lbl_link)
 
@@ -1005,7 +994,6 @@ class BoardTab(QWidget):
 
         layout.addLayout(info_row)
 
-        # Card Click & Context Menu
         card.mousePressEvent = lambda event: self.on_card_clicked(event, post)
         return card
 
@@ -1020,16 +1008,16 @@ class BoardTab(QWidget):
         p_id = post["id"]
         curr_status = post.get("status", "draft")
 
-        for s_key, s_label in [("backlog", "💡 Přesunout do Nápadů"), ("draft", "✍️ Přesunout do Rozpracováno"), ("ready", "✨ Přesunout do Připraveno"), ("published", "🚀 Označit jako Publikováno")]:
+        for s_key, s_label in [("backlog", "Přesunout do Nápadů"), ("draft", "Přesunout do Rozpracováno"), ("ready", "Přesunout do Připraveno"), ("published", "Označit jako Publikováno")]:
             if s_key != curr_status:
                 action = menu.addAction(s_label)
                 action.triggered.connect(lambda checked, sid=p_id, st=s_key: self.move_post(sid, st))
 
         menu.addSeparator()
-        action_copy = menu.addAction("📋 Kopírovat text postu")
+        action_copy = menu.addAction("Kopírovat text postu")
         action_copy.triggered.connect(lambda: QApplication.clipboard().setText(post.get("full_post_text", "")))
 
-        action_del = menu.addAction("🗑️ Smazat příspěvek")
+        action_del = menu.addAction("Smazat příspěvek")
         action_del.triggered.connect(lambda: self.delete_post(p_id))
 
         menu.exec(pos)
@@ -1074,30 +1062,28 @@ class BrandBrainTab(QWidget):
         layout.setContentsMargins(24, 20, 24, 24)
         layout.setSpacing(16)
 
-        # Header
         h_box = QHBoxLayout()
         title_box = QVBoxLayout()
-        lbl_title = QLabel("🧠 Brand Brain & Tón komunikace")
+        lbl_title = QLabel("Brand Brain a Tón komunikace")
         lbl_title.setProperty("class", "header-title")
-        lbl_desc = QLabel("Základní filozofie, hlas značky a funnel pravidla. Vše uloženo transparentně v .md souborech.")
+        lbl_desc = QLabel("Základní filozofie, hlas značky a funnel pravidla uložena v .md souborech.")
         lbl_desc.setProperty("class", "header-subtitle")
         title_box.addWidget(lbl_title)
         title_box.addWidget(lbl_desc)
         h_box.addLayout(title_box)
         h_box.addStretch()
 
-        self.btn_save = QPushButton("💾 Uložit změny do .md")
+        self.btn_save = QPushButton("Uložit změny do .md")
+        self.btn_save.setIcon(get_vector_icon("save", "#FFFFFF", 16))
         self.btn_save.setProperty("class", "primary-btn")
         self.btn_save.clicked.connect(self.save_current_brand_file)
         h_box.addWidget(self.btn_save)
 
         layout.addLayout(h_box)
 
-        # Splitter: Left file list, Right Markdown editor
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.setChildrenCollapsible(False)
 
-        # File list
         left_panel = QFrame()
         left_panel.setProperty("class", "apple-card")
         left_layout = QVBoxLayout(left_panel)
@@ -1111,10 +1097,8 @@ class BrandBrainTab(QWidget):
         self.file_list = QListWidget()
         self.file_list.currentRowChanged.connect(self.on_file_selected)
         left_layout.addWidget(self.file_list)
-
         splitter.addWidget(left_panel)
 
-        # Right Editor Panel
         right_panel = QFrame()
         right_panel.setProperty("class", "apple-card")
         right_layout = QVBoxLayout(right_panel)
@@ -1138,7 +1122,8 @@ class BrandBrainTab(QWidget):
         self.file_list.clear()
         self.brand_files = self.storage.get_brand_knowledge()
         for stem in sorted(self.brand_files.keys()):
-            item = QListWidgetItem(f"📄 {stem}.md")
+            item = QListWidgetItem(f"{stem}.md")
+            item.setIcon(get_vector_icon("file", "#8E8F96", 16))
             item.setData(Qt.ItemDataRole.UserRole, stem)
             self.file_list.addItem(item)
         if self.file_list.count() > 0:
@@ -1188,12 +1173,11 @@ class FormulasTab(QWidget):
         layout.setContentsMargins(24, 20, 24, 24)
         layout.setSpacing(16)
 
-        # Header
         h_box = QHBoxLayout()
         t_box = QVBoxLayout()
-        t_title = QLabel("📐 6 Obsahových Formulí")
+        t_title = QLabel("6 Obsahových Formulí")
         t_title.setProperty("class", "header-title")
-        t_desc = QLabel("Ověřené struktury příspěvků pro poutavý storytelling a budování autority.")
+        t_desc = QLabel("Ověřené struktury příspěvků pro přirozený storytelling.")
         t_desc.setProperty("class", "header-subtitle")
         t_box.addWidget(t_title)
         t_box.addWidget(t_desc)
@@ -1201,7 +1185,6 @@ class FormulasTab(QWidget):
         h_box.addStretch()
         layout.addLayout(h_box)
 
-        # Splitter: List on left, Full Formula Details on right
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.setChildrenCollapsible(False)
 
@@ -1215,7 +1198,6 @@ class FormulasTab(QWidget):
         left_layout.addWidget(self.list_formulas)
         splitter.addWidget(left_card)
 
-        # Details
         right_card = QFrame()
         right_card.setProperty("class", "apple-card")
         right_layout = QVBoxLayout(right_card)
@@ -1246,6 +1228,7 @@ class FormulasTab(QWidget):
             num = f.get("number", "")
             name = f.get("name", "")
             item = QListWidgetItem(f"Formule {num}: {name}")
+            item.setIcon(get_vector_icon("formula", "#8E8F96", 16))
             self.list_formulas.addItem(item)
         if self.list_formulas.count() > 0:
             self.list_formulas.setCurrentRow(0)
@@ -1286,10 +1269,9 @@ class HookVaultTab(QWidget):
         layout.setContentsMargins(24, 20, 24, 24)
         layout.setSpacing(16)
 
-        # Header
         h_box = QHBoxLayout()
         t_box = QVBoxLayout()
-        t_title = QLabel("🪝 Trezor Úvodních Vět (Hook Vault)")
+        t_title = QLabel("Trezor Úvodních Vět (Hook Vault)")
         t_title.setProperty("class", "header-title")
         t_desc = QLabel("Ověřené úvodní řádky bez marketingových klišé a binárních kontrastů.")
         t_desc.setProperty("class", "header-subtitle")
@@ -1299,14 +1281,13 @@ class HookVaultTab(QWidget):
         h_box.addStretch()
 
         self.search_hooks = QLineEdit()
-        self.search_hooks.setPlaceholderText("🔍 Hledat v hoocích...")
+        self.search_hooks.setPlaceholderText("Hledat v hoocích...")
         self.search_hooks.setFixedWidth(240)
         self.search_hooks.textChanged.connect(self.filter_hooks)
         h_box.addWidget(self.search_hooks)
 
         layout.addLayout(h_box)
 
-        # Hooks List
         list_card = QFrame()
         list_card.setProperty("class", "apple-card")
         l_layout = QVBoxLayout(list_card)
@@ -1316,13 +1297,14 @@ class HookVaultTab(QWidget):
         self.hooks_list.itemDoubleClicked.connect(self.on_hook_double_clicked)
         l_layout.addWidget(self.hooks_list)
 
-        # Actions
         btn_bar = QHBoxLayout()
-        self.btn_copy_hook = QPushButton("📋 Kopírovat vybraný Hook")
+        self.btn_copy_hook = QPushButton("Kopírovat vybraný Hook")
+        self.btn_copy_hook.setIcon(get_vector_icon("copy", "#A7A8AE", 16))
         self.btn_copy_hook.clicked.connect(self.copy_selected_hook)
         btn_bar.addWidget(self.btn_copy_hook)
 
-        self.btn_use_hook = QPushButton("✍️ Vytvořit z tohoto Hooku post")
+        self.btn_use_hook = QPushButton("Vytvořit z tohoto Hooku post")
+        self.btn_use_hook.setIcon(get_vector_icon("plus", "#FFFFFF", 16))
         self.btn_use_hook.setProperty("class", "primary-btn")
         self.btn_use_hook.clicked.connect(self.use_selected_hook)
         btn_bar.addWidget(self.btn_use_hook)
@@ -1346,7 +1328,8 @@ class HookVaultTab(QWidget):
         query = self.search_hooks.text().strip().lower()
         for h in self.all_hooks:
             if not query or query in h.lower():
-                item = QListWidgetItem(f"🪝 {h}")
+                item = QListWidgetItem(h)
+                item.setIcon(get_vector_icon("hook", "#8E8F96", 16))
                 item.setData(Qt.ItemDataRole.UserRole, h)
                 self.hooks_list.addItem(item)
 
@@ -1382,9 +1365,8 @@ class ConnectionsTab(QWidget):
         layout.setContentsMargins(24, 20, 24, 24)
         layout.setSpacing(16)
 
-        # Header
         title_box = QVBoxLayout()
-        lbl_title = QLabel("🔗 Matice Propojení & Vztahů")
+        lbl_title = QLabel("Matice Propojení a Vztahů")
         lbl_title.setProperty("class", "header-title")
         lbl_desc = QLabel("Přehled vazeb mezi příspěvky, použitými formulemi a hooky.")
         lbl_desc.setProperty("class", "header-subtitle")
@@ -1392,7 +1374,6 @@ class ConnectionsTab(QWidget):
         title_box.addWidget(lbl_desc)
         layout.addLayout(title_box)
 
-        # Connections Card
         card = QFrame()
         card.setProperty("class", "apple-card")
         c_layout = QVBoxLayout(card)
@@ -1401,7 +1382,6 @@ class ConnectionsTab(QWidget):
 
         self.list_conn = QListWidget()
         c_layout.addWidget(self.list_conn)
-
         layout.addWidget(card)
 
     def refresh_connections(self):
@@ -1413,8 +1393,10 @@ class ConnectionsTab(QWidget):
             links_count = len(c.get("links", []))
             status = c.get("status", "draft")
             
-            line = f"📄 {p_title}  →  📐 {f_name}  [🔗 {links_count} vazeb] ({status})"
-            self.list_conn.addItem(QListWidgetItem(line))
+            line = f"{p_title}  →  {f_name}  [Vazeb: {links_count}] ({status})"
+            item = QListWidgetItem(line)
+            item.setIcon(get_vector_icon("connections", "#8E8F96", 16))
+            self.list_conn.addItem(item)
 
 
 # ==============================================================================
@@ -1432,10 +1414,9 @@ class AIStudioTab(QWidget):
         layout.setContentsMargins(24, 20, 24, 24)
         layout.setSpacing(16)
 
-        # Header
         h_box = QHBoxLayout()
         t_box = QVBoxLayout()
-        t_title = QLabel("⚡ 1-Click AI Context Studio")
+        t_title = QLabel("AI Context Studio")
         t_title.setProperty("class", "header-title")
         t_desc = QLabel("Generování kompletního kontextu pro Claude, ChatGPT a Gemini bez AI slopu.")
         t_desc.setProperty("class", "header-subtitle")
@@ -1445,27 +1426,28 @@ class AIStudioTab(QWidget):
         h_box.addStretch()
         layout.addLayout(h_box)
 
-        # Action Buttons Row
         btn_bar = QHBoxLayout()
         btn_bar.setSpacing(10)
 
-        self.btn_master = QPushButton("🧠 Master System Prompt")
+        self.btn_master = QPushButton("Master System Prompt")
+        self.btn_master.setIcon(get_vector_icon("brain", "#FFFFFF", 16))
         self.btn_master.setProperty("class", "primary-btn")
         self.btn_master.clicked.connect(self.generate_master_prompt)
         btn_bar.addWidget(self.btn_master)
 
-        self.btn_bundle = QPushButton("📦 Exportovat celý Context Bundle (.md)")
+        self.btn_bundle = QPushButton("Exportovat Context Bundle (.md)")
+        self.btn_bundle.setIcon(get_vector_icon("file", "#A7A8AE", 16))
         self.btn_bundle.clicked.connect(self.generate_context_bundle)
         btn_bar.addWidget(self.btn_bundle)
 
-        self.btn_plan = QPushButton("📅 30denní obsahový plán")
+        self.btn_plan = QPushButton("30denní obsahový plán")
+        self.btn_plan.setIcon(get_vector_icon("calendar", "#A7A8AE", 16))
         self.btn_plan.clicked.connect(self.generate_30day_prompt)
         btn_bar.addWidget(self.btn_plan)
 
         btn_bar.addStretch()
         layout.addLayout(btn_bar)
 
-        # Prompt Output Panel
         output_card = QFrame()
         output_card.setProperty("class", "apple-card")
         o_layout = QVBoxLayout(output_card)
@@ -1482,7 +1464,8 @@ class AIStudioTab(QWidget):
         self.lbl_stats.setProperty("class", "header-subtitle")
         o_head.addWidget(self.lbl_stats)
 
-        self.btn_copy_all = QPushButton("📋 Zkopírovat vše")
+        self.btn_copy_all = QPushButton("Zkopírovat vše")
+        self.btn_copy_all.setIcon(get_vector_icon("copy", "#A7A8AE", 16))
         self.btn_copy_all.clicked.connect(self.copy_output)
         o_head.addWidget(self.btn_copy_all)
 
@@ -1541,7 +1524,6 @@ class MainWindow(QMainWindow):
         self.init_ui()
         self.apply_theme()
 
-        # Keyboard shortcuts
         QAction("New Post", self, shortcut=QKeySequence("Ctrl+N"), triggered=self.board_tab.open_new_post_dialog)
         QAction("Toggle Theme", self, shortcut=QKeySequence("Ctrl+T"), triggered=self.toggle_theme)
 
@@ -1552,7 +1534,7 @@ class MainWindow(QMainWindow):
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
-        # --- LEFT SIDEBAR ---
+        # Left Sidebar
         self.sidebar = QFrame()
         self.sidebar.setObjectName("sidebar")
         self.sidebar.setFixedWidth(240)
@@ -1562,9 +1544,9 @@ class MainWindow(QMainWindow):
 
         # App Brand Header
         brand_box = QHBoxLayout()
-        self.brand_icon = QLabel("⚡")
-        self.brand_icon.setStyleSheet("font-size: 20px;")
-        brand_box.addWidget(self.brand_icon)
+        self.brand_icon_lbl = QLabel()
+        self.brand_icon_lbl.setPixmap(get_vector_icon("app_logo", size=24).pixmap(24, 24))
+        brand_box.addWidget(self.brand_icon_lbl)
 
         brand_info = QVBoxLayout()
         brand_info.setSpacing(1)
@@ -1583,16 +1565,18 @@ class MainWindow(QMainWindow):
         # Navigation Buttons
         self.nav_buttons = []
         nav_items = [
-            ("📋  Planning Board", 0),
-            ("🧠  Brand Brain", 1),
-            ("📐  Formule obsahu", 2),
-            ("🪝  Hook Vault", 3),
-            ("🔗  Matice vazeb", 4),
-            ("⚡  AI Studio", 5)
+            ("Planning Board", 0, "board"),
+            ("Brand Brain", 1, "brain"),
+            ("Formule obsahu", 2, "formula"),
+            ("Hook Vault", 3, "hook"),
+            ("Matice vazeb", 4, "connections"),
+            ("AI Studio", 5, "studio")
         ]
 
-        for label, idx in nav_items:
-            btn = QPushButton(label)
+        for label, idx, icon_name in nav_items:
+            btn = QPushButton(f"  {label}")
+            btn.setIcon(get_vector_icon(icon_name, "#A7A8AE", 18))
+            btn.setIconSize(QSize(18, 18))
             btn.setProperty("class", "nav-btn")
             btn.setCursor(Qt.CursorShape.PointingHandCursor)
             btn.clicked.connect(lambda checked, i=idx: self.switch_tab(i))
@@ -1601,17 +1585,17 @@ class MainWindow(QMainWindow):
 
         sidebar_layout.addStretch()
 
-        # Theme & Status Toggle at bottom of sidebar
-        self.btn_theme = QPushButton("🌙 Tmavý režim" if self.is_dark_theme else "☀️ Světlý režim")
+        # Theme Switcher
+        self.btn_theme = QPushButton("Tmavý režim" if self.is_dark_theme else "Světlý režim")
+        self.btn_theme.setIcon(get_vector_icon("moon" if self.is_dark_theme else "sun", "#A7A8AE", 16))
         self.btn_theme.clicked.connect(self.toggle_theme)
         sidebar_layout.addWidget(self.btn_theme)
 
         main_layout.addWidget(self.sidebar)
 
-        # --- RIGHT CONTENT STACK ---
+        # Right Content Stack
         self.content_stack = QStackedWidget()
         
-        # Tabs instantiation
         self.board_tab = BoardTab(self.db, self.storage)
         self.brand_tab = BrandBrainTab(self.storage)
         self.formulas_tab = FormulasTab(self.storage)
@@ -1619,7 +1603,6 @@ class MainWindow(QMainWindow):
         self.conn_tab = ConnectionsTab(self.db, self.storage)
         self.studio_tab = AIStudioTab(self.storage)
 
-        # Interconnection signals
         self.hooks_tab.create_post_from_hook.connect(self.on_create_post_from_hook)
         self.brand_tab.brand_saved.connect(self.on_brand_saved)
         self.board_tab.post_updated.connect(self.conn_tab.refresh_connections)
@@ -1662,7 +1645,8 @@ class MainWindow(QMainWindow):
         self.is_dark_theme = not self.is_dark_theme
         self.db.set_setting("theme", "dark" if self.is_dark_theme else "light")
         self.apply_theme()
-        self.btn_theme.setText("🌙 Tmavý režim" if self.is_dark_theme else "☀️ Světlý režim")
+        self.btn_theme.setText("Tmavý režim" if self.is_dark_theme else "Světlý režim")
+        self.btn_theme.setIcon(get_vector_icon("moon" if self.is_dark_theme else "sun", "#A7A8AE", 16))
 
     def apply_theme(self):
         theme_qss = DARK_THEME if self.is_dark_theme else LIGHT_THEME

@@ -331,10 +331,10 @@ class SocialPlannerApp {
           ${this.escapeHtml(p.story_body || '').replace(/\n/g, '<br>')}
         </div>
         <div class="post-card-footer">
-          <span>📐 ${this.escapeHtml(formulaName)}</span>
+          <span>${this.escapeHtml(formulaName)}</span>
           <div style="display:flex; align-items:center; gap:8px;">
             ${this.renderStatusBadge(p.status)}
-            ${p.target_date ? `<span>📅 ${p.target_date}</span>` : ''}
+            ${p.target_date ? `<span>${p.target_date}</span>` : ''}
           </div>
         </div>
       `;

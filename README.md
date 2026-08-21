@@ -27,14 +27,14 @@ SocialPlanner is a local, markdown-driven content planning operating system. It 
 
 ```text
 ┌─────────────────┐  ┌──────────────────────────────────────────────────────────┐
-│  SocialPlanner  │  │  Top Bar: [Search] [Filter] [☀️/🌙 Theme] [+ New Post]   │
+│  SocialPlanner  │  │  Top Bar: [Search] [Filter] [Theme Switch] [+ New Post]  │
 ├─────────────────┤  ├──────────────────────────────────────────────────────────┤
-│ 📋 Board        │  │                                                          │
-│ 🧠 Brand Brain  │  │  Active View:                                            │
-│ 📐 Formulas     │  │  - Kanban Columns (Backlog, Draft, Ready, Published)     │
-│ 🪝 Hook Vault   │  │  - Markdown Editor / Viewer (Identity, Voice, Funnel)    │
-│ 🔗 Connections  │  │  - Relational Matrix & Linking Inspector                 │
-│ ⚡ AI Studio    │  │  - 1-Click Context Bundle & System Prompt Exporter       │
+│ - Board         │  │                                                          │
+│ - Brand Brain   │  │  Active View:                                            │
+│ - Formulas      │  │  - Kanban Columns (Backlog, Draft, Ready, Published)     │
+│ - Hook Vault    │  │  - Markdown Editor / Viewer (Identity, Voice, Funnel)    │
+│ - Connections   │  │  - Relational Matrix & Linking Inspector                 │
+│ - AI Studio     │  │  - 1-Click Context Bundle & System Prompt Exporter       │
 │                 │  │                                                          │
 └─────────────────┘  └──────────────────────────────────────────────────────────┘
 ```

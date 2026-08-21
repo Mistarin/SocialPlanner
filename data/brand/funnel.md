@@ -15,10 +15,10 @@ funnel_steps: "Příběh → Emoce/Problém → Myšlenka → Ukázka → Přiro
 
 ## Příklad rozdílu:
 
-### ❌ Špatně (Reklamní nátlak):
+### Nevhodně (Reklamní nátlak):
 > „Chcete podobné služby? Objednejte se ještě dnes na našem webu.“
 
-### ✅ Správně (Autentický storytelling):
+### Doporučeně (Autentický storytelling):
 > „Právě kvůli takovým momentům jsem se rozhodl jít vlastní cestou. Chtěl jsem tvořit věci, které mají pro lidi dlouhodobý smysl.
 > 
 > Další příběhy a práce najdete na webu.“
